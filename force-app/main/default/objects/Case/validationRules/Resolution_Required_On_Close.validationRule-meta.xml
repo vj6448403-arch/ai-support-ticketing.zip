@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Resolution_Required_On_Close</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(ISCHANGED(Status), ISPICKVAL(Status, "Closed"), ISBLANK(Resolution_Notes__c))</errorConditionFormula>
+    <errorDisplayField>Resolution_Notes__c</errorDisplayField>
+    <errorMessage>Please add resolution notes before closing the ticket.</errorMessage>
+</ValidationRule>

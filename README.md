@@ -1,65 +1,46 @@
 # AI-Powered Customer Support Ticketing System
 
-A Salesforce Service Cloud project for a telecom support team. It automatically sets ticket priority and SLA deadlines, escalates overdue tickets, and requires resolution notes before closing. An Agentforce AI agent summarizes tickets so agents can resolve issues faster.
+Salesforce Service Cloud project for a telecom support team, built with the Case object, Apex, and Agentforce.
 
-**Tech stack:** Salesforce, Apex, Agentforce, Service Console, Reports and Dashboards
-
-## Features
-- **Auto-priority:** Network Outage tickets are always set to High. Tickets without a priority become Medium.
-- **SLA tracking:** High = 4 hours, Medium = 24 hours, Low = 72 hours.
-- **Auto-escalation:** A scheduled batch job escalates open tickets that pass their SLA.
-- **Validation:** A ticket cannot be closed without Resolution Notes.
-- **AI summary:** An Agentforce agent summarizes a ticket and saves it on the case.
-- **Security:** A `Support_Agent` permission set controls field and class access.
-
-## Project Structure
-| Component | Purpose |
+## What is in this repo
+| Part | What it does |
 |---|---|
-| Case custom fields | Service Type, SLA Due Date, AI Summary, Resolution Notes |
-| `CaseTrigger` / `TicketTriggerHandler` | Sets priority and SLA on create and update |
-| `TicketSLAService` | SLA and priority rules |
-| `TicketEscalationBatch` | Escalates overdue tickets |
-| `TicketSummaryAction` | Apex action used by the Agentforce agent |
-| Validation rule | Resolution Notes required on close |
-| `Support_Agent` | Permission set |
-| `TicketTests` | Apex test class |
-| `data/sample_tickets.csv` | Sample data |
+| `Case` custom fields | Service Type, SLA Due Date, AI Summary, Resolution Notes |
+| `CaseTrigger` + `TicketTriggerHandler` | Auto-sets priority and SLA deadline on create/update |
+| `TicketSLAService` | SLA rules: High 4h, Medium 24h, Low 72h. Network Outage is always High |
+| `TicketEscalationBatch` | Escalates open tickets that passed their SLA |
+| `TicketSummaryAction` | Invocable Apex used by the Agentforce agent to summarize a ticket |
+| Validation rule | Cannot close a ticket without Resolution Notes |
+| `Support_Agent` permission set | Field and class access for agents |
+| `TicketTests` | Apex tests for all of the above |
 
-## Setup
-1. Create a free Salesforce Developer Edition org.
-2. Deploy the project:
-   ```
-   sf org login web --alias myorg
-   sf project deploy start --source-dir force-app --target-org myorg
-   ```
-3. Run the tests:
-   ```
-   sf apex run test --class-names TicketTests --target-org myorg --result-format human
-   ```
-4. Import `data/sample_tickets.csv` with the Data Import Wizard (Setup > Data Import Wizard > Cases).
-5. Schedule the hourly escalation in Developer Console > Execute Anonymous:
-   ```apex
-   System.schedule('Hourly SLA Escalation', '0 0 * * * ?', new TicketEscalationBatch());
-   ```
+## Deploy
+```
+sf org login web --alias myorg
+sf project deploy start --source-dir force-app --target-org myorg
+sf apex run test --class-names TicketTests --target-org myorg --result-format human
+```
+Load sample data: Setup > Data Import Wizard > Cases, using `data/sample_tickets.csv`.
 
-## Declarative Configuration
-1. Create queues: Network Support, Billing Support, Activation Support.
-2. Add Case Assignment Rules based on Service Type.
-3. Create a Service Console app and add the new fields to the Case page layout.
-4. Build reports: Cases by Priority, SLA Breaches, Open Cases by Owner. Add them to a Support Dashboard.
-5. Set Case sharing to Private and grant access through roles and queues.
+Schedule hourly escalation (Developer Console > Execute Anonymous):
+```apex
+System.schedule('Hourly SLA Escalation', '0 0 * * * ?', new TicketEscalationBatch());
+```
 
-## Agentforce Setup
-1. Go to Setup > Agentforce Agents > New Agent (Service Agent).
-2. Create a topic called "Ticket Support".
-3. Add the Apex action **Summarize Support Ticket**.
-4. Test in Agent Builder, for example: "Summarize case 00001001".
+## Declarative setup (done in the org UI)
+1. **Queues and Assignment Rules**: create queues Network Support, Billing Support, Activation Support. Add Case Assignment Rules by Service Type.
+2. **Service Console app**: App Manager > New Lightning App > Service Console. Add the new fields to the Case page layout.
+3. **Email Alerts** on escalation (optional Email-to-Case).
+4. **Reports and Dashboard**: Cases by Priority, SLA Breaches (Escalated = true), Open Cases by Owner. Combine into a "Support Dashboard".
+5. **Sharing**: Case OWD = Private, grant access through role hierarchy and queues.
+
+## Agentforce setup
+1. Setup > Agentforce Agents > New Agent (Service Agent).
+2. Create a topic "Ticket Support" with instructions such as "Help agents understand and resolve support tickets."
+3. Add action: Apex > `Summarize Support Ticket` (TicketSummaryAction).
+4. Test in Agent Builder: "Summarize case 00001001".
 5. Activate the agent and assign the `Support_Agent` permission set.
 
-## Demo
-1. Create a Network Outage ticket and show High priority and the SLA Due Date.
-2. Ask the agent to summarize the ticket.
-3. Try to close a ticket without notes and show the validation error.
-4. Show the dashboard.
-
-Demo video: <add your link here>
+## Demo script (3-5 min)
+Create a Network Outage ticket, show priority auto-set to High and the SLA date, ask the agent to summarize it,
+try closing without notes (validation error), then show the dashboard.

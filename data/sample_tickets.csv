@@ -1,0 +1,7 @@
+Subject,Description,Origin,Status,Priority,Service_Type__c
+No signal in Sector 12,Customer has had no network since morning,Phone,New,Medium,Network Outage
+Double charge on May bill,Charged twice for the same plan,Email,New,Medium,Billing
+New SIM not activating,SIM inserted 2 days ago but no service,Web,New,Low,SIM Activation
+Want to upgrade to 5G plan,Customer asks about the 5G unlimited plan,Web,New,Low,Plan Change
+Slow internet speed,Data speed below 1 Mbps for a week,Phone,New,Medium,Network Outage
+Roaming charges dispute,Unexpected roaming charges on invoice,Email,New,High,Billing
